@@ -91,6 +91,21 @@ export default function Settings({ adminProfile, onUpdateAdminProfile, subjectFe
 
   return (
     <div className="p-4 lg:p-6 max-w-5xl mx-auto space-y-6">
+      {/* Global Save Button */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-900 border border-white/10 rounded-3xl p-6 md:p-8 gap-4 shadow-xl relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div className="relative z-10">
+          <h1 className="text-2xl font-bold text-white mb-1">System Settings</h1>
+          <p className="text-slate-400 text-sm">Tap the save button to persist your master profile and finance details instantly.</p>
+        </div>
+        <button onClick={async () => {
+          saveProfile();
+          await saveInstituteSettings();
+        }} className="relative z-10 w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-3.5 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] active:scale-95 transition-all outline-none">
+          <Save size={18} /> Save All Settings
+        </button>
+      </div>
+
       {/* Admin Profile */}
       <div className="bg-slate-900 border border-white/10 rounded-3xl p-6 md:p-8 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-blue-500/10 transition-colors duration-700"></div>
