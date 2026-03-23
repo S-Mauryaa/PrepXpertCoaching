@@ -27,7 +27,7 @@ export function useStudents() {
   const addStudent = useCallback(async (data: Omit<Student, 'id' | 'studentId'> & { id?: string; studentId?: string }) => {
     try {
       // Backend auto-generates studentId usually (if not, we could send a temp one or handle in backend)
-      const res = await fetch('/api/students', {
+      const res = await fetch(getApiUrl('/api/students'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -42,7 +42,7 @@ export function useStudents() {
 
   const updateStudent = useCallback(async (id: string, data: Partial<Student>) => {
     try {
-      const res = await fetch(`/api/students/${id}`, {
+      const res = await fetch(getApiUrl(`/api/students/${id}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -57,7 +57,7 @@ export function useStudents() {
 
   const deleteStudent = useCallback(async (id: string) => {
     try {
-      const res = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+      const res = await fetch(getApiUrl(`/api/students/${id}`), { method: 'DELETE' });
       if (!res.ok) {
         const errObj = await res.json().catch(() => ({}));
         throw new Error(errObj.message || 'Failed to delete student from the server.');
@@ -71,7 +71,7 @@ export function useStudents() {
 
   const addPayment = useCallback(async (id: string, payment: Omit<Payment, 'id' | 'studentId'>) => {
     try {
-      const res = await fetch(`/api/students/${id}/payments`, {
+      const res = await fetch(getApiUrl(`/api/students/${id}/payments`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payment),
@@ -86,7 +86,7 @@ export function useStudents() {
 
   const updateAttendance = useCallback(async (id: string, date: string, status: string) => {
     try {
-      const res = await fetch(`/api/students/${id}/attendance`, {
+      const res = await fetch(getApiUrl(`/api/students/${id}/attendance`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date, status }),
