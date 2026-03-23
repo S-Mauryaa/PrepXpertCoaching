@@ -369,9 +369,6 @@ export default function StudentPortal({ classes, courses, lessons, emailJsConfig
                             <div className="absolute -inset-20 bg-gradient-to-tr from-blue-500/0 via-blue-500/0 to-white/5 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500" />
                             <div className="p-6 md:p-8 relative z-10 text-center">
                               <h3 className="text-3xl md:text-4xl font-black mb-2 text-slate-100 group-hover:text-white transition-colors">{cls.name}</h3>
-                              <p className="text-xs md:text-sm font-medium text-slate-500 group-hover:text-blue-200 transition-colors">
-                                {courses.filter(c => c.class === cls.name).length} High-Yield Subjects
-                              </p>
                             </div>
                           </motion.div>
                         ))}
