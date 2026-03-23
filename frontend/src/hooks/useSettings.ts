@@ -51,8 +51,8 @@ export function useSettings() {
         setSettings({
           batches: mappedBatches,
           subjectFees: mappedFees,
-          emailJsConfig: localConfig.emailJsConfig || {},
-          disqusShortname: localConfig.disqusShortname || '',
+          emailJsConfig: fetchedInstSettings?.emailJsConfig || localConfig.emailJsConfig || {},
+          disqusShortname: fetchedInstSettings?.disqusShortname || localConfig.disqusShortname || '',
           instituteSettings: fetchedInstSettings,
         });
       } catch (err) {

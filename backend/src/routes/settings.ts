@@ -19,7 +19,10 @@ router.get('/', async (req, res, next) => {
 // PUT /api/settings - Update global settings
 router.put('/', async (req, res, next) => {
   try {
-    const { bankName, accountNumber, ifscCode, upiId, upiNumber, upiQrCode, signatureName, signatureDesignation } = req.body;
+    const { 
+      bankName, accountNumber, ifscCode, upiId, upiNumber, upiQrCode, signatureName, signatureDesignation,
+      emailJsConfig, disqusShortname
+    } = req.body;
     
     let settings = await Settings.findOne();
     if (!settings) {
@@ -34,6 +37,8 @@ router.put('/', async (req, res, next) => {
     if (upiQrCode !== undefined) settings.upiQrCode = upiQrCode;
     if (signatureName !== undefined) settings.signatureName = signatureName;
     if (signatureDesignation !== undefined) settings.signatureDesignation = signatureDesignation;
+    if (emailJsConfig !== undefined) settings.emailJsConfig = emailJsConfig;
+    if (disqusShortname !== undefined) settings.disqusShortname = disqusShortname;
     
     await settings.save();
     res.json(settings);

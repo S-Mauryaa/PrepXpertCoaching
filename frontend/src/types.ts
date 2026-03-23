@@ -104,4 +104,10 @@ export interface InstituteSettings {
   upiQrCode: string; // Base64
   signatureName?: string;
   signatureDesignation?: string;
+  emailJsConfig?: {
+    serviceId?: string;
+    templateId?: string;
+    publicKey?: string;
+  };
+  disqusShortname?: string;
 }

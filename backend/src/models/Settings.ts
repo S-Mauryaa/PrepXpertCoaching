@@ -9,6 +9,12 @@ export interface ISettings extends Document {
   upiQrCode: string; // Base64 or URL
   signatureName?: string;
   signatureDesignation?: string;
+  emailJsConfig?: {
+    serviceId: string;
+    templateId: string;
+    publicKey: string;
+  };
+  disqusShortname?: string;
 }
 
 const SettingsSchema = new Schema<ISettings>({
@@ -20,6 +26,12 @@ const SettingsSchema = new Schema<ISettings>({
   upiQrCode: { type: String, default: '' },
   signatureName: { type: String, default: '' },
   signatureDesignation: { type: String, default: '' },
+  emailJsConfig: {
+    serviceId: { type: String, default: '' },
+    templateId: { type: String, default: '' },
+    publicKey: { type: String, default: '' }
+  },
+  disqusShortname: { type: String, default: '' }
 }, { timestamps: true });
 
 export default mongoose.model<ISettings>('Settings', SettingsSchema);

@@ -26,7 +26,7 @@ const CLASSES = [
   'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12', 'NEET'
 ];
 
-export default function Settings({ adminProfile, onUpdateAdminProfile, subjectFees, batches, emailJsConfig, onUpdateEmailJsConfig, onAddBatch, onDeleteBatch, onAddSubjectFee, onDeleteSubjectFee, onUpdateSubjectFee, instituteSettings, onUpdateInstituteSettings }: SettingsProps) {
+export default function Settings({ adminProfile, onUpdateAdminProfile, subjectFees, batches, emailJsConfig, onUpdateEmailJsConfig, onAddBatch, onDeleteBatch, onAddSubjectFee, onDeleteSubjectFee, onUpdateSubjectFee, disqusShortname, onUpdateDisqusShortname, instituteSettings, onUpdateInstituteSettings }: SettingsProps) {
   const [profileName, setProfileName] = useState(adminProfile.name);
   const [profileRole, setProfileRole] = useState(adminProfile.role);
 
@@ -57,7 +57,11 @@ export default function Settings({ adminProfile, onUpdateAdminProfile, subjectFe
   const saveInstituteSettings = async () => {
     if (onUpdateInstituteSettings) {
       try {
-        await onUpdateInstituteSettings(bankSettings);
+        await onUpdateInstituteSettings({
+          ...bankSettings,
+          emailJsConfig,
+          disqusShortname
+        });
         setShowToast(true);
         setTimeout(() => setShowToast(false), 3000);
       } catch (err: any) {
