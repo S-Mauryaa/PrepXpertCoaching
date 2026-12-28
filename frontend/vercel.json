@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://prepxpertcoaching.saurabhmaurya.workers.dev/",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://prepxpertcoaching.saurabhmaurya.workers.dev/:path*",
+      "permanent": false
+    }
+  ]
+}
