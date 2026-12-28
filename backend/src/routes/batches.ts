@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import Batch from '../models/Batch';
+import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // POST create batch
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const batch = new Batch(req.body);
     const saved = await batch.save();
@@ -25,7 +26,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // PUT update batch
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const updated = await Batch.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updated) return res.status(404).json({ message: 'Batch not found' });
@@ -36,7 +37,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // DELETE batch
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const deleted = await Batch.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Batch not found' });

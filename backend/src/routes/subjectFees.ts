@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import SubjectFee from '../models/SubjectFee';
+import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // POST create subject fee
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const fee = new SubjectFee(req.body);
     const saved = await fee.save();
@@ -25,7 +26,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // PUT update subject fee
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const updated = await SubjectFee.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updated) return res.status(404).json({ message: 'SubjectFee not found' });
@@ -36,7 +37,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // DELETE subject fee
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const deleted = await SubjectFee.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'SubjectFee not found' });

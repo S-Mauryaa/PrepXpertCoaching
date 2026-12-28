@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import Course from '../models/Course';
+import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 });
 
 // POST create course
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const course = new Course(req.body);
     const saved = await course.save();
@@ -36,7 +37,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // PUT update course
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const updated = await Course.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updated) return res.status(404).json({ message: 'Course not found' });
@@ -47,7 +48,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // DELETE course
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const deleted = await Course.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Course not found' });

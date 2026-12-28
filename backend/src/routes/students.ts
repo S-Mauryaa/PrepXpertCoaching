@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import Student from '../models/Student';
+import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 });
 
 // POST create student
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!req.body.studentId) {
       const date = req.body.admissionDate ? new Date(req.body.admissionDate) : new Date();
@@ -55,7 +56,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // PUT update student
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const updated = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ message: 'Student not found' });
@@ -66,7 +67,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // DELETE student
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const deleted = await Student.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Student not found' });
@@ -77,7 +78,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
 });
 
 // POST add payment to student
-router.post('/:id/payments', async (req: Request, res: Response) => {
+router.post('/:id/payments', requireAuth, async (req: Request, res: Response) => {
   try {
     const student = await Student.findById(req.params.id);
     if (!student) return res.status(404).json({ message: 'Student not found' });
@@ -91,7 +92,7 @@ router.post('/:id/payments', async (req: Request, res: Response) => {
 });
 
 // PATCH update attendance
-router.patch('/:id/attendance', async (req: Request, res: Response) => {
+router.patch('/:id/attendance', requireAuth, async (req: Request, res: Response) => {
   try {
     const { date, status } = req.body;
     const studentExists = await Student.exists({ _id: req.params.id });

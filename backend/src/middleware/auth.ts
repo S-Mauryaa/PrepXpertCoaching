@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { NextFunction, Request, Response } from 'express';
+import { compareSync } from 'bcryptjs';
 
 const getAuthSecret = (): string => {
   const secret = process.env.AUTH_SECRET;
@@ -17,15 +18,24 @@ export const createAuthToken = (): string => {
 
 export const credentialsMatch = (username: string, password: string): boolean => {
   const expectedUsername = process.env.ADMIN_USERNAME;
-  const expectedPassword = process.env.ADMIN_PASSWORD;
-  if (!expectedUsername || !expectedPassword) return false;
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+  const legacyPassword = process.env.ADMIN_PASSWORD;
+  if (!expectedUsername || (!passwordHash && !legacyPassword)) return false;
   const usernameBuffer = Buffer.from(username);
-  const passwordBuffer = Buffer.from(password);
   const expectedUsernameBuffer = Buffer.from(expectedUsername);
-  const expectedPasswordBuffer = Buffer.from(expectedPassword);
-  return usernameBuffer.length === expectedUsernameBuffer.length
-    && passwordBuffer.length === expectedPasswordBuffer.length
-    && timingSafeEqual(usernameBuffer, expectedUsernameBuffer)
+  if (usernameBuffer.length !== expectedUsernameBuffer.length || !timingSafeEqual(usernameBuffer, expectedUsernameBuffer)) {
+    return false;
+  }
+  if (passwordHash) {
+    try {
+      return compareSync(password, passwordHash);
+    } catch {
+      return false;
+    }
+  }
+  const passwordBuffer = Buffer.from(password);
+  const expectedPasswordBuffer = Buffer.from(legacyPassword || '');
+  return passwordBuffer.length === expectedPasswordBuffer.length
     && timingSafeEqual(passwordBuffer, expectedPasswordBuffer);
 };
 

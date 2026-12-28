@@ -12,7 +12,6 @@ import lessonRoutes from './routes/lessons';
 import settingsRoutes from './routes/settings';
 import authRoutes from './routes/auth';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
-import { requireAuth } from './middleware/auth';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -20,7 +19,17 @@ const PORT = process.env.PORT || 5000;
 // ─── Middleware ──────────────────────────────────────────────────────────────
 app.use(helmet());
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => {
+    const allowedOrigins = (process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map(value => value.trim())
+      .filter(Boolean);
+    if (!origin || (allowedOrigins.length === 0 && process.env.NODE_ENV !== 'production') || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error('Origin not allowed by CORS'));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
@@ -39,12 +48,12 @@ app.get('/api/health', (_req, res) => {
 
 // ─── API Routes ──────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
-app.use('/api/students', requireAuth, studentRoutes);
-app.use('/api/batches', requireAuth, batchRoutes);
-app.use('/api/subject-fees', requireAuth, subjectFeeRoutes);
-app.use('/api/courses', requireAuth, courseRoutes);
-app.use('/api/lessons', requireAuth, lessonRoutes);
-app.use('/api/settings', requireAuth, settingsRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/batches', batchRoutes);
+app.use('/api/subject-fees', subjectFeeRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/api/lessons', lessonRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // ─── 404 + Error Handlers ────────────────────────────────────────────────────
 app.use(notFoundHandler);

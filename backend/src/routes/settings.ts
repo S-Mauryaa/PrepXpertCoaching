@@ -1,5 +1,6 @@
 import express from 'express';
 import Settings from '../models/Settings';
+import { requireAuth } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // PUT /api/settings - Update global settings
-router.put('/', async (req, res, next) => {
+router.put('/', requireAuth, async (req, res, next) => {
   try {
     const { 
       bankName, accountNumber, ifscCode, upiId, upiNumber, upiQrCode, signatureName, signatureDesignation,
