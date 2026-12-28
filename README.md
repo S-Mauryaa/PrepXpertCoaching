@@ -164,7 +164,7 @@ npm install
 Create `backend/.env` with the local settings:
 
 ```dotenv
-PORT=5000
+PORT=5001
 MONGODB_URI=mongodb://localhost:27017/coachingpro
 NODE_ENV=development
 ```
@@ -175,7 +175,7 @@ Then start the development API:
 npm run dev
 ```
 
-The API health endpoint should be available at `http://localhost:5000/api/health`.
+The API health endpoint should be available at `http://localhost:5001/api/health`.
 
 ### 3. Install and run the frontend
 
@@ -187,7 +187,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The frontend dev server proxies `/api` requests to `http://localhost:5000`, which is why the backend should use `PORT=5000` for this setup. If the default frontend port is occupied, Vite may select another available port.
+Open the local URL printed by Vite. The frontend dev server proxies `/api` requests to `http://localhost:5001`, which is why the backend should use `PORT=5001` for this setup. If the default frontend port is occupied, Vite may select another available port.
 
 The admin sign-in view is available at the hash route `/#/admin`, or through the **Admin Login** button on the public portal. Admin credentials are currently embedded in client code; this is not secure authentication and must be replaced before deployment with real server-side authentication. Do not put production secrets in the README or frontend source.
 

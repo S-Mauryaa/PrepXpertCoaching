@@ -21,38 +21,38 @@ services:
     networks:
       - prepxpert-network
 
-  # ── Backend API (Disabled for local dev) ──────────────────────────────────────────────────────────────
-  # backend:
-  #   build:
-  #     context: ./backend
-  #     dockerfile: Dockerfile
-  #   container_name: prepxpert-backend
-  #   restart: unless-stopped
-  #   ports:
-  #     - '5001:5001'
-  #   environment:
-  #     NODE_ENV: production
-  #     PORT: 5001
-  #     MONGODB_URI: mongodb://mongo:27017/coachingpro
-  #   depends_on:
-  #     mongo:
-  #       condition: service_healthy
-  #   networks:
-  #     - prepxpert-network
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: prepxpert-backend
+    restart: unless-stopped
+    ports:
+      - '5001:5001'
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      MONGODB_URI: mongodb://mongo:27017/coachingpro
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - prepxpert-network
 
-  # ── Frontend App (Disabled for local dev) ─────────────────────────────────────────────────────────────
-  # frontend:
-  #   build:
-  #     context: ./frontend
-  #     dockerfile: Dockerfile
-  #   container_name: prepxpert-frontend
-  #   restart: unless-stopped
-  #   ports:
-  #     - '3000:3000'
-  #   depends_on:
-  #     - backend
-  #   networks:
-  #     - prepxpert-network
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5001
+    container_name: prepxpert-frontend
+    restart: unless-stopped
+    ports:
+      - '3002:3000'
+    depends_on:
+      - backend
+    networks:
+      - prepxpert-network
 
 # ── Volumes ───────────────────────────────────────────────────────────────────
 volumes:

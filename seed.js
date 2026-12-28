@@ -3,6 +3,145 @@ const API_URL = 'http://localhost:5001/api';
 async function seed() {
   console.log('Starting seed process...');
   try {
+    const contentSeed = [
+      {
+        className: 'Class 9',
+        subjectName: 'Mathematics',
+        description: 'Core mathematics for Class 9.',
+        units: ['Number Systems', 'Polynomials']
+      },
+      {
+        className: 'Class 9',
+        subjectName: 'Science',
+        description: 'Physics, chemistry and biology fundamentals for Class 9.',
+        units: ['Matter in Our Surroundings', 'Motion']
+      },
+      {
+        className: 'Class 9',
+        subjectName: 'Social Science',
+        description: 'History, geography, political science and economics.',
+        units: ['The French Revolution', 'India - Size and Location']
+      },
+      {
+        className: 'Class 9',
+        subjectName: 'English',
+        description: 'Language, literature and writing skills for Class 9.',
+        units: ['Reading Comprehension', 'Grammar and Writing']
+      },
+      {
+        className: 'Class 10',
+        subjectName: 'Mathematics',
+        description: 'Board preparation for Class 10 mathematics.',
+        units: ['Real Numbers', 'Quadratic Equations']
+      },
+      {
+        className: 'Class 10',
+        subjectName: 'Science',
+        description: 'Board preparation for Class 10 science.',
+        units: ['Chemical Reactions', 'Light - Reflection and Refraction']
+      },
+      {
+        className: 'Class 10',
+        subjectName: 'Social Science',
+        description: 'History, geography, civics and economics for Class 10.',
+        units: ['Nationalism in India', 'Resources and Development']
+      },
+      {
+        className: 'Class 10',
+        subjectName: 'English',
+        description: 'Literature, grammar and writing skills for Class 10.',
+        units: ['First Flight', 'Writing Tasks']
+      },
+      {
+        className: 'Class 11',
+        subjectName: 'Physics',
+        description: 'Foundational physics concepts for Class 11.',
+        units: ['Units and Measurements', 'Motion in a Straight Line']
+      },
+      {
+        className: 'Class 11',
+        subjectName: 'Chemistry',
+        description: 'Foundational chemistry concepts for Class 11.',
+        units: ['Some Basic Concepts of Chemistry', 'Atomic Structure']
+      },
+      {
+        className: 'Class 12',
+        subjectName: 'Physics',
+        description: 'Advanced physics and board exam preparation for Class 12.',
+        units: ['Electric Charges and Fields', 'Electrostatic Potential']
+      },
+      {
+        className: 'Class 12',
+        subjectName: 'Chemistry',
+        description: 'Advanced chemistry and board exam preparation for Class 12.',
+        units: ['Solutions', 'Electrochemistry']
+      }
+    ];
+
+    console.log('Populating learning content...');
+    for (const courseData of contentSeed) {
+      const coursesRes = await fetch(`${API_URL}/courses`);
+      if (!coursesRes.ok) throw new Error('Unable to read existing courses');
+      const courses = await coursesRes.json();
+      let course = courses.find((item) =>
+        item.class === courseData.className &&
+        item.subjectName === courseData.subjectName
+      );
+
+      if (!course) {
+        const courseRes = await fetch(`${API_URL}/courses`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            class: courseData.className,
+            subjectName: courseData.subjectName,
+            description: courseData.description
+          })
+        });
+        const createdCourse = await courseRes.json();
+        if (!courseRes.ok) throw new Error(JSON.stringify(createdCourse));
+        course = createdCourse;
+      }
+
+      const courseId = course._id || course.id;
+      const lessonsRes = await fetch(`${API_URL}/lessons/course/${courseId}`);
+      const existingLessons = lessonsRes.ok ? await lessonsRes.json() : [];
+
+      for (const [unitIndex, unitTitle] of courseData.units.entries()) {
+        const existingUnit = existingLessons.find((lesson) => lesson.title === unitTitle);
+        if (existingUnit) continue;
+
+        const lessonRes = await fetch(`${API_URL}/lessons`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            courseId,
+            title: unitTitle,
+            description: `Study material and lectures for ${unitTitle}.`,
+            topics: [
+              {
+                id: `${courseId}-${unitIndex + 1}-topic`,
+                title: `${unitTitle} - Concept Lecture`,
+                description: `Detailed explanation of the ${unitTitle} concepts.`,
+                youtubeId: 'M7lc1UVf-VE'
+              }
+            ],
+            oneShots: [
+              {
+                id: `${courseId}-${unitIndex + 1}-oneshot`,
+                title: `${unitTitle} - One Shot Revision`,
+                description: `Quick revision of ${unitTitle} for tests and exams.`,
+                youtubeId: 'M7lc1UVf-VE'
+              }
+            ]
+          })
+        });
+        const lesson = await lessonRes.json();
+        if (!lessonRes.ok) throw new Error(JSON.stringify(lesson));
+      }
+      console.log(`Seeded ${courseData.className} ${courseData.subjectName}`);
+    }
+
     console.log('Creating subject course...');
     const courseRes = await fetch(`${API_URL}/courses`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

@@ -1,6 +1,9 @@
 # ── Stage 1: Build ─────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
+ARG VITE_API_URL=http://localhost:5001
+ENV VITE_API_URL=$VITE_API_URL
+
 WORKDIR /app
 
 # Install dependencies
