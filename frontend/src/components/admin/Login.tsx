@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Lock, User, Eye, EyeOff, GraduationCap } from 'lucide-react';
 
 interface LoginProps {
-  onLogin: (username: string, password: string) => boolean;
+  onLogin: (username: string, password: string) => Promise<boolean>;
 }
 
 export default function Login({ onLogin }: LoginProps) {
@@ -12,18 +12,16 @@ export default function Login({ onLogin }: LoginProps) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setTimeout(() => {
-      const success = onLogin(username, password);
-      if (!success) {
-        setError('Invalid credentials. Please try again.');
-        setPassword('');
-      }
-      setLoading(false);
-    }, 500);
+    const success = await onLogin(username, password);
+    if (!success) {
+      setError('Invalid credentials. Please try again.');
+      setPassword('');
+    }
+    setLoading(false);
   };
 
   return (

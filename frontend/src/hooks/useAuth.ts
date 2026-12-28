@@ -1,29 +1,37 @@
 import { useState, useCallback } from 'react';
+import { getApiUrl } from '../utils/api';
 
-const AUTH_KEY = 'prepxpert_auth';
-const ADMIN_USERNAME = 'AbhishekMaurya9392';
-const ADMIN_PASSWORD = 'ABHISHEKm5#';
+const TOKEN_KEY = 'prepxpert_token';
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(AUTH_KEY) === 'true';
+      return Boolean(localStorage.getItem(TOKEN_KEY));
     } catch {
       return false;
     }
   });
 
-  const login = useCallback((username: string, password: string): boolean => {
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      localStorage.setItem(AUTH_KEY, 'true');
+  const login = useCallback(async (username: string, password: string): Promise<boolean> => {
+    try {
+      const response = await fetch(getApiUrl('/api/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!response.ok) return false;
+      const { token } = await response.json();
+      if (!token) return false;
+      localStorage.setItem(TOKEN_KEY, token);
       setIsAuthenticated(true);
       return true;
+    } catch {
+      return false;
     }
-    return false;
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(TOKEN_KEY);
     setIsAuthenticated(false);
   }, []);
 

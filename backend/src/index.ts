@@ -10,7 +10,9 @@ import subjectFeeRoutes from './routes/subjectFees';
 import courseRoutes from './routes/courses';
 import lessonRoutes from './routes/lessons';
 import settingsRoutes from './routes/settings';
+import authRoutes from './routes/auth';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { requireAuth } from './middleware/auth';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -36,12 +38,13 @@ app.get('/api/health', (_req, res) => {
 });
 
 // ─── API Routes ──────────────────────────────────────────────────────────────
-app.use('/api/students', studentRoutes);
-app.use('/api/batches', batchRoutes);
-app.use('/api/subject-fees', subjectFeeRoutes);
-app.use('/api/courses', courseRoutes);
-app.use('/api/lessons', lessonRoutes);
-app.use('/api/settings', settingsRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/students', requireAuth, studentRoutes);
+app.use('/api/batches', requireAuth, batchRoutes);
+app.use('/api/subject-fees', requireAuth, subjectFeeRoutes);
+app.use('/api/courses', requireAuth, courseRoutes);
+app.use('/api/lessons', requireAuth, lessonRoutes);
+app.use('/api/settings', requireAuth, settingsRoutes);
 
 // ─── 404 + Error Handlers ────────────────────────────────────────────────────
 app.use(notFoundHandler);

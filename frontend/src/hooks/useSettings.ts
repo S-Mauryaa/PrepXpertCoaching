@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Batch, SubjectFee, InstituteSettings } from '../types';
-import { getApiUrl } from '../utils/api';
+import { apiFetch } from '../utils/api';
 
 interface Settings {
   batches: Batch[];
@@ -27,9 +27,9 @@ export function useSettings() {
     const fetchSettings = async () => {
       try {
         const [batchesRes, feesRes, instRes] = await Promise.all([
-          fetch(getApiUrl('/api/batches')),
-          fetch(getApiUrl('/api/subject-fees')),
-          fetch(getApiUrl('/api/settings'))
+          apiFetch('/api/batches'),
+          apiFetch('/api/subject-fees'),
+          apiFetch('/api/settings')
         ]);
         
         let fetchedBatches = [];
@@ -77,7 +77,7 @@ export function useSettings() {
   // Batches API
   const addBatch = useCallback(async (batch: Omit<Batch, 'id'>) => {
     try {
-      const res = await fetch(getApiUrl('/api/batches'), {
+      const res = await apiFetch('/api/batches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(batch),
@@ -92,7 +92,7 @@ export function useSettings() {
 
   const deleteBatch = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/batches/${id}`), { method: 'DELETE' });
+      const res = await apiFetch(`/api/batches/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setSettings(prev => ({ ...prev, batches: prev.batches.filter(b => b.id !== id) }));
       }
@@ -102,7 +102,7 @@ export function useSettings() {
   // Subject Fees API
   const addSubjectFee = useCallback(async (fee: Omit<SubjectFee, 'id'>) => {
     try {
-      const res = await fetch(getApiUrl('/api/subject-fees'), {
+      const res = await apiFetch('/api/subject-fees', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(fee),
@@ -117,7 +117,7 @@ export function useSettings() {
 
   const updateSubjectFee = useCallback(async (id: string, fee: Partial<SubjectFee>) => {
     try {
-      const res = await fetch(getApiUrl(`/api/subject-fees/${id}`), {
+      const res = await apiFetch(`/api/subject-fees/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(fee),
@@ -132,7 +132,7 @@ export function useSettings() {
 
   const deleteSubjectFee = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/subject-fees/${id}`), { method: 'DELETE' });
+      const res = await apiFetch(`/api/subject-fees/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setSettings(prev => ({ ...prev, subjectFees: prev.subjectFees.filter(f => f.id !== id) }));
       }
@@ -153,7 +153,7 @@ export function useSettings() {
   }, []);
 
   const updateInstituteSettings = useCallback(async (updates: Partial<InstituteSettings>) => {
-    const res = await fetch(getApiUrl('/api/settings'), {
+    const res = await apiFetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),

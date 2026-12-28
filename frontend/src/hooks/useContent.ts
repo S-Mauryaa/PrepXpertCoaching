@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Course, Lesson } from '../types';
-import { getApiUrl } from '../utils/api';
+import { apiFetch } from '../utils/api';
 
 interface ContentClass {
   id: string;
@@ -21,8 +21,8 @@ export function useContent() {
     const fetchContent = async () => {
       try {
         const [coursesRes, lessonsRes] = await Promise.all([
-          fetch(getApiUrl('/api/courses')),
-          fetch(getApiUrl('/api/lessons'))
+          apiFetch('/api/courses'),
+          apiFetch('/api/lessons')
         ]);
         
         let coursesData = [];
@@ -83,7 +83,7 @@ export function useContent() {
   // Courses (Backend API)
   const addCourse = useCallback(async (data: Omit<Course, 'id'>) => {
     try {
-      const res = await fetch(getApiUrl('/api/courses'), {
+      const res = await apiFetch('/api/courses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -98,7 +98,7 @@ export function useContent() {
 
   const updateCourse = useCallback(async (id: string, data: Partial<Course>) => {
     try {
-      const res = await fetch(getApiUrl(`/api/courses/${id}`), {
+      const res = await apiFetch(`/api/courses/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -113,7 +113,7 @@ export function useContent() {
 
   const deleteCourse = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/courses/${id}`), { method: 'DELETE' });
+      const res = await apiFetch(`/api/courses/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setContent(prev => ({
           ...prev,
@@ -127,7 +127,7 @@ export function useContent() {
   // Lessons (Backend API)
   const addLesson = useCallback(async (data: Omit<Lesson, 'id'>) => {
     try {
-      const res = await fetch(getApiUrl('/api/lessons'), {
+      const res = await apiFetch('/api/lessons', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -142,7 +142,7 @@ export function useContent() {
 
   const updateLesson = useCallback(async (id: string, data: Partial<Lesson>) => {
     try {
-      const res = await fetch(getApiUrl(`/api/lessons/${id}`), {
+      const res = await apiFetch(`/api/lessons/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -157,7 +157,7 @@ export function useContent() {
 
   const deleteLesson = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/lessons/${id}`), { method: 'DELETE' });
+      const res = await apiFetch(`/api/lessons/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setContent(prev => ({ ...prev, lessons: prev.lessons.filter(l => l.id !== id) }));
       }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Student, Payment } from '../types';
-import { getApiUrl } from '../utils/api';
+import { apiFetch } from '../utils/api';
 
 export function useStudents() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -10,7 +10,7 @@ export function useStudents() {
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const res = await fetch(getApiUrl('/api/students'));
+        const res = await apiFetch('/api/students');
         if (!res.ok) throw new Error('Failed to fetch students');
         const data = await res.json();
         const mapped = data.map((s: any) => ({ ...s, id: s._id || s.id }));
@@ -27,7 +27,7 @@ export function useStudents() {
   const addStudent = useCallback(async (data: Omit<Student, 'id' | 'studentId'> & { id?: string; studentId?: string }) => {
     try {
       // Backend auto-generates studentId usually (if not, we could send a temp one or handle in backend)
-      const res = await fetch(getApiUrl('/api/students'), {
+      const res = await apiFetch('/api/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -42,7 +42,7 @@ export function useStudents() {
 
   const updateStudent = useCallback(async (id: string, data: Partial<Student>) => {
     try {
-      const res = await fetch(getApiUrl(`/api/students/${id}`), {
+      const res = await apiFetch(`/api/students/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -57,7 +57,7 @@ export function useStudents() {
 
   const deleteStudent = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/students/${id}`), { method: 'DELETE' });
+      const res = await apiFetch(`/api/students/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const errObj = await res.json().catch(() => ({}));
         throw new Error(errObj.message || 'Failed to delete student from the server.');
@@ -71,7 +71,7 @@ export function useStudents() {
 
   const addPayment = useCallback(async (id: string, payment: Omit<Payment, 'id' | 'studentId'>) => {
     try {
-      const res = await fetch(getApiUrl(`/api/students/${id}/payments`), {
+      const res = await apiFetch(`/api/students/${id}/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payment),
@@ -86,7 +86,7 @@ export function useStudents() {
 
   const updateAttendance = useCallback(async (id: string, date: string, status: string) => {
     try {
-      const res = await fetch(getApiUrl(`/api/students/${id}/attendance`), {
+      const res = await apiFetch(`/api/students/${id}/attendance`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date, status }),
